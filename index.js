@@ -6,15 +6,14 @@ const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const app = express();
 const port = process.env.PORT || 3000;
 const admin = require("firebase-admin");
-const serviceAccount = require("./online-learning-firebase-admin-key.json");
+const serviceAccount = require("./online-courses-firebase-admin-key.json"); 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
 });
-// // Middlewares
+// Middlewares
 app.use(cors());
 app.use(express.json());
-
-// //req.headers.
+ //req.headers.
 const verifyFireBaseToken = async (req, res, next) => {
   const authorization = req.headers.authorization;
   if (!authorization) {
@@ -39,7 +38,6 @@ const verifyFireBaseToken = async (req, res, next) => {
 };
 
 const verifyJWTToken = (req, res, next) => {
-  console.log('in middleware', req, headers);
   const authorization = req.headers.authorization;
   if (!authorization) {
     return res.status(401).send({ message: 'unauthorized access' })
@@ -235,8 +233,8 @@ async function run() {
 
     //my courses api
 
-    app.get('/courses', verifyFireBaseToken, async (req, res) => {
-       console.log('headers in the post', req.headers)
+    app.get('/courses',verifyFireBaseToken,  async (req, res) => {
+       //console.log('headers in the post', req.headers)
       const email = req.query.email;
       const tokenEmail = req.token_email;
       if (email !== tokenEmail) {
