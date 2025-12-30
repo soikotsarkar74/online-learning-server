@@ -6,10 +6,16 @@ const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const app = express();
 const port = process.env.PORT || 3000;
 const admin = require("firebase-admin");
-const serviceAccount = require("./online-courses-firebase-admin-key.json"); 
+const privateKey = Buffer.from(process.env.FIREBASE_PRIVATE_KEY_BASE64, 'base64').toString();
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
+  credential: admin.credential.cert({
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: privateKey,
+  }),
 });
+
+
 // Middlewares
 app.use(cors());
 app.use(express.json());
@@ -110,7 +116,6 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result);
     });
-
 
     app.get("/all-courses/:id", async (req, res) => {
       const id = req.params.id;
@@ -230,11 +235,10 @@ async function run() {
       });
       res.send(result);
     });
-
-    //my courses api
+ 
 
     app.get('/courses',verifyFireBaseToken,  async (req, res) => {
-       //console.log('headers in the post', req.headers)
+    
       const email = req.query.email;
       const tokenEmail = req.token_email;
       if (email !== tokenEmail) {
@@ -306,7 +310,7 @@ async function run() {
     });
 
 
-    console.log("MongoDB Connected Successfully!");
+    console.log("MongoDB Connected Successfully");
   } catch (error) {
     console.error("Connection Error:", error);
   }
@@ -324,3 +328,4 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
   console.log(`Server running on port: ${port}`);
 });
+ // module.exports = app;
