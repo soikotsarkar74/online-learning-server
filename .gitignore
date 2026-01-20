@@ -2,3 +2,5 @@ online-courses-client
 node_modules
 .env
 online-courses-firebase-admin-key.json
+.vercel
+.env*.local

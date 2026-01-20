@@ -7,24 +7,32 @@ const app = express();
 const port = process.env.PORT || 3000;
 const admin = require("firebase-admin");
 const privateKey = Buffer.from(process.env.FIREBASE_PRIVATE_KEY_BASE64, 'base64').toString();
+
 admin.initializeApp({
-  credential: admin.credential.cert({
+  credential: admin.credential.cert(
+    {
     projectId: process.env.FIREBASE_PROJECT_ID,
     clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    privateKey: privateKey,
-  }),
+    privateKey: privateKey, }
+  
+),
 });
 
-
+;
 // Middlewares
 app.use(cors());
 app.use(express.json());
- //req.headers.
+
+
+
 const verifyFireBaseToken = async (req, res, next) => {
   const authorization = req.headers.authorization;
+  //console.log("AUTH HEADER:", authorization); 
+
   if (!authorization) {
     return res.status(401).send({ message: 'Token not provided' });
   }
+
   const token = authorization.split(' ')[1];
   if (!token) {
     return res.status(401).send({ message: 'Token not provided' });
@@ -34,36 +42,14 @@ const verifyFireBaseToken = async (req, res, next) => {
     const userInfo = await admin.auth().verifyIdToken(token);
     req.user = userInfo;
     req.token_email = userInfo.email;
-    console.log('after token validation', userInfo);
+    //console.log('after token validation', userInfo);
     next();
   } catch (err) {
-    console.error(err);
+    //console.error("Firebase token verify error:", err); 
     return res.status(401).send({ message: 'unauthorized' });
   }
-
 };
 
-const verifyJWTToken = (req, res, next) => {
-  const authorization = req.headers.authorization;
-  if (!authorization) {
-    return res.status(401).send({ message: 'unauthorized access' })
-  }
-  const token = authorization.split(' ')[1];
-  if (!token) {
-    return res.status(401).send({ message: 'unauthorized access' })
-  }
-  //put it in the write place
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return res.status(401).send({ message: 'unauthorized access' })
-    }
-    console.log('after decoded', decoded)
-    req.token_email = decoded.email;
-    next();
-  })
-}
-
-module.exports = verifyJWTToken;
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.6lmq5wd.mongodb.net/?appName=Cluster0`;
 const client = new MongoClient(uri, {
@@ -328,4 +314,3 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
   console.log(`Server running on port: ${port}`);
 });
- // module.exports = app;
